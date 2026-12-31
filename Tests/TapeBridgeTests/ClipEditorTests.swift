@@ -174,7 +174,8 @@ final class ClipEditorTests: XCTestCase {
         wait("there") { self.editor.player.still != nil }
         let saved = try colours(editor.player.picture.before)
         XCTAssertGreaterThan(zip(original, preview).map { abs($0 - $1) }.max() ?? 0, 30, "the change can be seen")
-        XCTAssertLessThan(zip(preview, saved).map { abs($0 - $1) }.reduce(0, +) / Double(saved.count), 3)
+        let differences: [Double] = zip(preview, saved).map { abs($0 - $1) }
+        XCTAssertLessThan(differences.reduce(0, +) / Double(saved.count), 3)
     }
 
     func testNoiseReductionAndCutEdgesCanBeSeen() throws {

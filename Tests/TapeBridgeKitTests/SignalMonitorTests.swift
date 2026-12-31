@@ -22,7 +22,10 @@ final class SignalMonitorTests: XCTestCase {
 
     func testAMovingOrAudibleTapeNeverCountsAsEnded() {
         var silentButMoving = SignalMonitor(), stillButAudible = SignalMonitor()
-        let moving = (0..<5).map { step in frame { x, _ in UInt8((x + step * 40) % 200 + 20) } }
+        let moving = (0..<5).map { (step: Int) -> PictureFrame in
+            let shift = step * 40
+            return frame { x, _ in UInt8((x + shift) % 200 + 20) }
+        }
         for second in 0...300 {
             let now = start + Double(second)
             silentButMoving.observe(metrics(left: 0, right: 0), savedGainDB: 0, at: now)

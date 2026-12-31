@@ -9,14 +9,24 @@ final class ModelWeightsTests: XCTestCase {
     }
     /// The smallest ZIP file that holds these, without compression.
     private func zip(_ files: [(String, Data)]) -> Data {
-        func small(_ value: Int, _ bytes: Int) -> Data { Data((0..<bytes).map { UInt8(value >> (8 * $0) & 255) }) }
+        /// Numbers and how many bytes each takes, smallest byte first.
+        func header(_ fields: [(value: Int, bytes: Int)]) -> Data {
+            var data = Data()
+            for field in fields { for byte in 0..<field.bytes { data.append(UInt8(truncatingIfNeeded: field.value >> (8 * byte))) } }
+            return data
+        }
         var data = Data(), list = Data()
         for (name, content) in files {
-            let start = data.count, sizes = small(content.count, 4) + small(content.count, 4) + small(name.utf8.count, 2) + small(0, 2)
-            data += small(0x0403_4B50, 4) + small(20, 2) + small(0, 2) + small(0, 2) + small(0, 8) + sizes + Data(name.utf8) + content
-            list += small(0x0201_4B50, 4) + small(20, 2) + small(20, 2) + small(0, 2) + small(0, 2) + small(0, 8) + sizes + small(0, 10) + small(start, 4) + Data(name.utf8)
+            let start = data.count, letters = Data(name.utf8)
+            let sizes = [(content.count, 4), (content.count, 4), (letters.count, 2), (0, 2)]
+            data.append(header([(0x0403_4B50, 4), (20, 2), (0, 2), (0, 2), (0, 8)] + sizes))
+            data.append(letters)
+            data.append(content)
+            list.append(header([(0x0201_4B50, 4), (20, 2), (20, 2), (0, 2), (0, 2), (0, 8)] + sizes + [(0, 10), (start, 4)]))
+            list.append(letters)
         }
-        return data + list + small(0x0605_4B50, 4) + small(0, 4) + small(files.count, 2) + small(files.count, 2) + small(list.count, 4) + small(data.count, 4) + small(0, 2)
+        let end = header([(0x0605_4B50, 4), (0, 4), (files.count, 2), (files.count, 2), (list.count, 4), (data.count, 4), (0, 2)])
+        return data + list + end
     }
 
     func testReadsSafetensors() throws {
