@@ -104,7 +104,8 @@ class ClipTests(unittest.TestCase):
         for name, (_, _, (width, height, shape, rate, _, sound)) in CLIPS.items():
             with self.subTest(name):
                 self.assertEqual(results[name].returncode, 0, results[name].stderr)
-                self.assertAlmostEqual(float(event(results[name], "PROGRESS")["seconds"]), 2, delta=1.5)
+                progress = [float(line.split("seconds=")[1].split()[0]) for line in results[name].stdout.splitlines() if line.startswith("PROGRESS ")]
+                self.assertTrue(progress and progress == sorted(progress) and 0 <= progress[0] and progress[-1] < 2.1, progress)
                 video, audio, seconds = facts(self.folder / "new" / f"{name}.mp4")
                 self.assertEqual((video["codec_name"], video["width"], video["height"], video["sample_aspect_ratio"]), ("h264", width, height, shape.replace("/", ":")))
                 top, bottom = map(int, rate.split("/"))

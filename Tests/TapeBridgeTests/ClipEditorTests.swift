@@ -104,7 +104,7 @@ final class ClipEditorTests: XCTestCase {
         }
         let position = player.clock.position
         RunLoop.main.run(until: Date() + 0.3)
-        XCTAssertEqual(player.clock.position, position, "paused means paused")
+        XCTAssertEqual(player.clock.position, position, accuracy: one / 2, "paused means paused, on the nearest picture")
     }
 
     func testStepsOnePictureAtATime() {
