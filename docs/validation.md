@@ -133,7 +133,7 @@ the result with the original. Also a file that isn't a movie, and light and dark
 
 ## Not tested
 
-- A real Intel Mac, and any macOS other than 27. GitHub runs the tests on macOS 15 on both, but without an adapter, a screen or a person watching.
+- A real Intel Mac, and any macOS other than 27. On GitHub, every test passes on macOS 15 on both an Apple silicon and an Intel Mac, but with a simulated tape and nobody watching.
 - Recording a playing tape with 0.8.0 or 1.0.0, which record the same way, including the corrected order, the new file types and the live noise preview.
 - Apple's models and VHS2HD on a real tape in motion.
 - AI models on an Intel Mac or on Apple silicon older than an M4 Pro. Expect them to be much slower.
