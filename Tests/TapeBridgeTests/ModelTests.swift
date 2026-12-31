@@ -22,8 +22,8 @@ final class ModelTests: XCTestCase {
         let picture = try PicturePool(width: size.width, height: size.height).take()
         picture.withBytes(readOnly: false) { start, row in
             for y in 0..<size.height { for x in 0..<size.width {
-                let values = [x * y / 9, y * 3 + 40, x * 2 + y, 255].map { UInt8($0 % 256) }
-                for i in 0..<4 { start.storeBytes(of: values[i], toByteOffset: y * row + x * 4 + i, as: UInt8.self) }
+                let values: [Int] = [x * y / 9, y * 3 + 40, x * 2 + y, 255]
+                for i in 0..<4 { start.storeBytes(of: UInt8(values[i] % 256), toByteOffset: y * row + x * 4 + i, as: UInt8.self) }
             } }
         }
         return picture
