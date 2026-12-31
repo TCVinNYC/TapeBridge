@@ -33,12 +33,14 @@ struct LookControls: View {
     }
 
     private func row(_ name: String, _ part: WritableKeyPath<Look, Int>, from lowest: Int = -Look.limit) -> some View {
-        let value = look[keyPath: part]
+        let value = look[keyPath: part], range = Double(lowest)...Double(Look.limit)
+        let position = Binding<Double>(get: { Double(value) }, set: { look[keyPath: part] = abs($0) < 3 ? 0 : Int($0.rounded()) })
+        let inWords = value > 0 && lowest < 0 ? "+\(value)" : "\(value)".replacingOccurrences(of: "-", with: "−")
         return HStack(spacing: 8) {
             Text(name).frame(width: 78, alignment: .leading).accessibilityHidden(true)
-            Slider(value: Binding(get: { Double(value) }, set: { look[keyPath: part] = abs($0) < 3 ? 0 : Int($0.rounded()) }), in: Double(lowest)...Double(Look.limit))
+            Slider(value: position, in: range)
                 .accessibilityLabel(name).accessibilityValue("\(value)")
-            Text(value == 0 ? "0" : value > 0 && lowest < 0 ? "+\(value)" : "\(value)".replacingOccurrences(of: "-", with: "−")).monospacedDigit().foregroundStyle(value == 0 ? .secondary : .primary).frame(width: 40, alignment: .trailing)
+            Text(inWords).monospacedDigit().foregroundStyle(value == 0 ? .secondary : .primary).frame(width: 40, alignment: .trailing)
         }
     }
 }

@@ -34,7 +34,9 @@ public struct PictureFrame {
     private func luma(_ raw: UnsafeRawBufferPointer, _ x: Int, _ y: Int) -> UInt8 {
         if isTape { return raw[(y * width + x) * 2] }
         let i = (y * width + x) * 4
-        return UInt8(16 + (Int(raw[i]) * 25 + Int(raw[i + 1]) * 129 + Int(raw[i + 2]) * 66 + 128) >> 8)
+        let blue = Int(raw[i]) * 25, green = Int(raw[i + 1]) * 129, red = Int(raw[i + 2]) * 66
+        let light = (blue + green + red + 128) >> 8
+        return UInt8(16 + light)
     }
 
     /// Colours at a grid of points inside `area`, for judging a clip as a whole. Only for clips.
@@ -45,7 +47,8 @@ public struct PictureFrame {
             stride(from: area.y + step / 2, to: area.y + area.height, by: step).flatMap { y -> [Look.Colour] in
                 stride(from: area.x + step / 2, to: area.x + area.width, by: step).map { x -> Look.Colour in
                     let i = (y * width + x) * 4
-                    return Look.Colour(Double(raw[i + 2]), Double(raw[i + 1]), Double(raw[i])) / 255
+                    let colour = Look.Colour(Double(raw[i + 2]), Double(raw[i + 1]), Double(raw[i]))
+                    return colour / 255
                 }
             }
         }

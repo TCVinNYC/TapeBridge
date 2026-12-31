@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Apple Silicon, and a real Intel Mac. GitHub plans to retire its last Intel runner in fall 2027.
-        runner: [macos-15, macos-15-intel]
+        # Apple Silicon with an older and a newer Xcode, and a real Intel Mac. GitHub plans to retire its last Intel runner in fall 2027.
+        runner: [macos-15, macos-15-intel, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -38,7 +38,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tools"
           for tool in ffmpeg ffprobe; do ln -s "$RUNNER_TEMP/mamba/envs/tools/bin/$tool" "$RUNNER_TEMP/tools/$tool"; done
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
-      # FFmpeg takes minutes to build, so it is kept as soon as it's done, even if a test then fails. It is the same for both Macs.
+      # FFmpeg takes minutes to build, so it is kept as soon as it's done, even if a test then fails. It is the same for every Mac.
       - uses: actions/cache/restore@v4
         id: deps
         with:

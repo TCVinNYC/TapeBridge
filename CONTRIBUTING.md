@@ -48,7 +48,7 @@ USB register values come from the Linux driver. If you change one, note how you 
 
 [release.yml](.github/workflows/release.yml) then runs every test, builds the app, and puts it on the releases page beside the source of its GPL
 and LGPL parts. With the signing secrets listed in that file, the app is notarized by Apple and published. Without them, the release
-stays a draft for a maintainer to finish.
+stays a draft for a maintainer to finish. To practise without publishing anything, start the Release workflow by hand on GitHub's Actions page.
 
 The app looks at the newest published release once a day (`TapeBridgeRepository` in `Info.plist`), compares its tag with its own version, and
 offers a link. It ignores drafts and pre-releases.

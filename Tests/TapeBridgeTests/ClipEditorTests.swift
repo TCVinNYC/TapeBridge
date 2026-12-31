@@ -93,7 +93,7 @@ final class ClipEditorTests: XCTestCase {
         watching.cancel()
         player.pause()
         XCTAssertTrue(moments.allSatisfy { $0.1 > 0.95 && $0.1 < 2.05 }, "outside: \(moments.map(\.1).filter { $0 <= 0.95 || $0 >= 2.05 })")
-        XCTAssertTrue(zip(moments, moments.dropFirst()).contains { $0.1 > 1.8 && $1.1 < 1.2 }, "starts over at the end")
+        XCTAssertTrue(zip(moments, moments.dropFirst()).contains { $0.1 - $1.1 > 0.5 }, "starts over at the end, however few pictures are shown")
         let steps = zip(moments, moments.dropFirst()).map { $1.1 - $0.1 }.filter { $0 > 0 }.sorted(), one = 1 / editor.info!.rate.value
         let gaps = zip(ticks, ticks.dropFirst()).map { $1.timeIntervalSince($0) }.sorted()
         if gaps[gaps.count / 2] < one * 0.75 {

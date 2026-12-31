@@ -2,6 +2,8 @@ name: Release
 
 # Push a tag such as v1.0.0 to test, build and prepare that version.
 #
+# Started by hand from the Actions page, it does all of that except publishing: the app is attached to the run instead.
+#
 # With the five secrets below, the app is signed and notarized, and the release is published. Without them it stays a draft, which only
 # maintainers can see, so that nobody downloads an app that macOS warns about by accident.
 #
@@ -13,6 +15,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,7 +37,7 @@ jobs:
       - name: Check that the tag is this version
         run: |
           version=$(plutil -extract CFBundleShortVersionString raw Sources/TapeBridge/Resources/Info.plist)
-          [ "$TAG" = "v$version" ] || { echo "The tag is $TAG, but Info.plist says $version"; exit 1; }
+          [ "$GITHUB_REF_TYPE" != tag ] || [ "$TAG" = "v$version" ] || { echo "The tag is $TAG, but Info.plist says $version"; exit 1; }
           awk -v start="## $version" '$0 == start {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $version"; exit 1; }
       - name: Get ready to sign
@@ -61,7 +64,13 @@ jobs:
           xcrun notarytool store-credentials TapeBridge --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$APP_PASSWORD"
           echo "NOTARY_PROFILE=TapeBridge" >> "$GITHUB_ENV"
       - run: make package
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type != 'tag'
+        with:
+          name: practice-release
+          path: dist/*.zip
       - name: Put it on the releases page
+        if: github.ref_type == 'tag'
         run: |
           [ -n "${NOTARY_PROFILE:-}" ] && draft=false || draft=true
           if gh release view "$TAG" >/dev/null 2>&1; then # running it again replaces the files
