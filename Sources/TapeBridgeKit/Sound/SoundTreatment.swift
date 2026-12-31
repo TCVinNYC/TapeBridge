@@ -159,8 +159,11 @@ public struct SideMix: Equatable {
     /// How much louder the mix is than the tape's own two sides, in dB.
     func loudnessChange(_ sides: SoundSides) -> Double {
         let ratio = pow(10, sides.differenceDB / 10), l = ratio / (1 + ratio), r = 1 / (1 + ratio), shared = sides.correlation * (l * r).squareRoot()
-        let energy = [left, right].reduce(0) { $0 + $1.x * $1.x * l + $1.y * $1.y * r + 2 * $1.x * $1.y * shared }
-        return 10 * log10(max(energy, 1e-6))
+        func energy(_ mix: SIMD2<Double>) -> Double {
+            let own = mix.x * mix.x * l + mix.y * mix.y * r
+            return own + 2 * mix.x * mix.y * shared
+        }
+        return 10 * log10(max(energy(left) + energy(right), 1e-6))
     }
 }
 

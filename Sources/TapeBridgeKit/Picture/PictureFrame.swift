@@ -42,8 +42,8 @@ public struct PictureFrame {
         guard !isTape else { return [] }
         let area = area ?? CropRect(x: 0, y: 0, width: width, height: height)
         return bytes.withUnsafeBytes { raw in
-            stride(from: area.y + step / 2, to: area.y + area.height, by: step).flatMap { y in
-                stride(from: area.x + step / 2, to: area.x + area.width, by: step).map { x in
+            stride(from: area.y + step / 2, to: area.y + area.height, by: step).flatMap { y -> [Look.Colour] in
+                stride(from: area.x + step / 2, to: area.x + area.width, by: step).map { x -> Look.Colour in
                     let i = (y * width + x) * 4
                     return Look.Colour(Double(raw[i + 2]), Double(raw[i + 1]), Double(raw[i])) / 255
                 }
@@ -53,10 +53,10 @@ public struct PictureFrame {
 
     /// Brightness at a grid of points, skipping the outer edge where tapes flicker.
     func brightness(stepX: Int, stepY: Int) -> [UInt8] {
-        bytes.withUnsafeBytes { raw in
-            stride(from: height / 16, to: height * 15 / 16, by: stepY).flatMap { y in
-                stride(from: width / 18, to: width * 17 / 18, by: stepX).map { luma(raw, $0, y) }
-            }
+        let rows = stride(from: height / 16, to: height * 15 / 16, by: stepY)
+        let columns = stride(from: width / 18, to: width * 17 / 18, by: stepX)
+        return bytes.withUnsafeBytes { raw -> [UInt8] in
+            rows.flatMap { y -> [UInt8] in columns.map { x -> UInt8 in luma(raw, x, y) } }
         }
     }
 
@@ -84,8 +84,8 @@ public struct PictureFrame {
                 func side(_ size: Int) -> Int { size == 0 || !(areBars || size <= (EdgeTrim.strip - 2) * scale) ? 0 : size + (size > 8 * scale ? 2 : blur) * scale }
                 return (side(a), side(b))
             }
-            let middle = stride(from: height / 4, to: height * 3 / 4, by: 12).flatMap { y in
-                stride(from: width / 4, to: width * 3 / 4, by: 12).map { luma($0, y) }
+            let middle = stride(from: height / 4, to: height * 3 / 4, by: 12).flatMap { y -> [Int] in
+                stride(from: width / 4, to: width * 3 / 4, by: 12).map { x -> Int in luma(x, y) }
             }
             guard middle.filter({ $0 > 45 }).count * 4 > middle.count else { return nil }
             // Blank lines end sharply, but the sides fade in over a pixel or two.
