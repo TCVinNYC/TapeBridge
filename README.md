@@ -11,7 +11,7 @@
 <p align="center">
   Record old tapes with a cheap EasyCAP adapter that "doesn't work on a Mac".<br>
   Then make them look and sound better.<br>
-  <strong>Free, open source, and nothing ever leaves your Mac.</strong>
+  <strong>Free, open source, and your videos never leave your Mac.</strong>
 </p>
 
 <p align="center">
