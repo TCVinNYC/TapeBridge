@@ -55,8 +55,8 @@ def facts(path):
 
 
 def average_colours(path, *before):
-    """The average red, green and blue of 8 x 2 areas of the second picture."""
-    return subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, *before, "-vf", "select=eq(n\\,1),scale=out_range=pc,format=gbrp,scale=8:2:flags=area,format=rgb24", "-frames:v", "1", "-f", "rawvideo", "-"])
+    """The average red, green and blue of 8 x 2 areas of the second picture. In 16 bits, or FFmpeg for Intel is off by up to 4."""
+    return subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, *before, "-vf", "select=eq(n\\,1),scale=out_range=pc:flags=accurate_rnd,format=gbrp16,scale=8:2:flags=area+accurate_rnd,format=rgb24", "-frames:v", "1", "-f", "rawvideo", "-"])
 
 
 def cube(path, change):

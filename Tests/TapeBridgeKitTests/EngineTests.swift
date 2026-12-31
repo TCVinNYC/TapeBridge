@@ -105,14 +105,21 @@ final class EngineTests: XCTestCase {
         settings.sound.reducesNoise = true
         settings.look.sharpness = 30
         let choices = RecordingGoal.allCases.flatMap { goal in (goal == .archive ? FileType.allCases : [.mkv]).flatMap { type in [false, true].map { (goal: goal, type: type, includesChanges: $0) } } }
-        let runs = try choices.filter { [.edit, .archive].contains($0.goal) || !$0.includesChanges }.map { choice in
+        let commands = choices.filter { [.edit, .archive].contains($0.goal) || !$0.includesChanges }.map { choice in
             (settings.goal, settings.archiveType, settings.includesChanges) = choice
             if choice.goal == .custom { settings.custom.change(to: .mkv) }
             let goal = choice.goal, url = folder.appendingPathComponent("\(goal.rawValue)-\(choice.includesChanges).\(settings.format.fileType.rawValue)")
             let command = EngineCommand.record(to: url, from: .simulated(scene: 1), settings: settings, crop: settings.crop(blackEdges: EdgeTrim(top: 56, bottom: 56)))
-            return (goal, url, try start(command.adding("--seconds", "1")))
+            return (goal, url, command.adding("--seconds", "1"))
         }
-        for (goal, url, run) in runs {
+        // They play in real time, so no more at once than this Mac can keep up with.
+        let atOnce = max(1, ProcessInfo.processInfo.activeProcessorCount / 3)
+        typealias Run = (RecordingGoal, URL, Result<(Process, Pipe), Error>)
+        let runs = stride(from: 0, to: commands.count, by: atOnce).lazy.flatMap { (first: Int) -> [Run] in
+            commands[first..<min(first + atOnce, commands.count)].map { goal, url, command in (goal, url, Result { try start(command) }) }
+        }
+        for (goal, url, started) in runs {
+            let run = try started.get()
             let seen = events(run)
             XCTAssertTrue(seen.contains { if case .saved(let frames) = $0 { return frames > 20 } else { return false } }, "\(goal) wasn't saved")
             XCTAssertTrue(seen.contains(.ended(.timeLimit)), "\(goal)")
