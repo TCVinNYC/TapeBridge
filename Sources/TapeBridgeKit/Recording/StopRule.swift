@@ -10,8 +10,9 @@ public enum StopRule: Hashable {
     public static let keptEndingSeconds = 6.0
     public static let choices: [StopRule] = [.tapeEnds, .manual] + [30, 60, 90, 120, 180, 240, 360, 480].map { .after(minutes: $0) }
 
-    /// How much of a recording to keep once nothing has played for `idle` seconds.
-    public static func keptSeconds(recorded: Double, idle: Double) -> Double { max(keptEndingSeconds, recorded - idle + keptEndingSeconds) }
+    /// How much of a recording to keep. `played` is how long it was when something last played. That can't be worked out from the time since
+    /// then: pictures go missing when a tape runs out, so a recording grows more slowly than time passes, and the tape itself would be cut.
+    public static func keptSeconds(played: Double) -> Double { played + keptEndingSeconds }
 
     public var title: String {
         switch self {

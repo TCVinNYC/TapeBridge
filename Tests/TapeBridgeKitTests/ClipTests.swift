@@ -37,8 +37,8 @@ final class ClipTests: XCTestCase {
     }
 
     func testABlankEndingIsCutToSixSeconds() {
-        XCTAssertEqual(StopRule.keptSeconds(recorded: 3900, idle: 300), 3606)
-        XCTAssertEqual(StopRule.keptSeconds(recorded: 300, idle: 300), 6, "nothing ever played")
+        XCTAssertEqual(StopRule.keptSeconds(played: 3600), 3606)
+        XCTAssertEqual(StopRule.keptSeconds(played: 0), 6, "nothing ever played")
     }
 
     func testTimeInWords() {

@@ -67,7 +67,9 @@ static void deliver(Simulator *s) {
     if (scene == SCENE_TAPE)
         for (size_t i = 0; i < frames; i++) sound[i * 2] = (int16_t)(30000 * sin(2 * M_PI * (double)(s->tone_position++ % 109) / 109));
     s->pictures++;
-    s->sink.picture(s->sink.context, s->frame);
+    /* With nothing on the tape, a player has no steady signal to send, and some pictures never arrive. */
+    bool is_lost = s->scene == SCENE_ENDING && scene == SCENE_BLANK && s->pictures % 4 == 0;
+    if (!is_lost) s->sink.picture(s->sink.context, s->frame);
     s->sink.sound(s->sink.context, sound, frames);
 }
 

@@ -137,6 +137,6 @@ the result with the original. Also a file that isn't a movie, and light and dark
 - Recording a playing tape with 0.8.0 or 1.0.0, which record the same way, including the corrected order, the new file types and the live noise preview.
 - Apple's models and VHS2HD on a real tape in motion.
 - AI models on an Intel Mac or on Apple silicon older than an M4 Pro. Expect them to be much slower.
-- A full-length tape, and whether picture and sound stay together over hours.
+- A full-length tape, and whether picture and sound stay together over hours. They are known to part when many pictures go missing.
 - PAL tapes and S-Video.
 - Other adapters, including driver-free (UVC) capture sticks.

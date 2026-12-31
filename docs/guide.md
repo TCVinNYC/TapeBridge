@@ -95,6 +95,8 @@ tapes digitally over FireWire (i.LINK), but Apple removed FireWire in macOS 26, 
 
 ## Known limits
 
+- Pictures that never arrive, for example at a worn spot on the tape, are left out but their sound is not. After many of them, the sound
+  runs late: 30 missing pictures are one second. The Record window shows how much is missing.
 - The digitised picture is standard definition. AI models make it look better, but can't bring back what the tape never had.
 - 4:3 or 16:9 has to be chosen by hand. The adapter doesn't pass on anything that says which it is, and guessing from
   people's faces [wasn't reliable](validation.md).

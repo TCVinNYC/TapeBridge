@@ -27,6 +27,8 @@ final class CaptureController: ObservableObject {
     /// The black around the picture, once it is certain.
     @Published private(set) var blackEdges: EdgeTrim?
     @Published private(set) var recordedSeconds = 0.0
+    /// How long the recording was when something last played.
+    private var playedSeconds = 0.0
     @Published private(set) var recordedBytes = 0.0
     @Published private(set) var freeBytes: Double?
     /// Something that needs attention.
@@ -87,8 +89,7 @@ final class CaptureController: ObservableObject {
     private func everySecond() {
         refresh()
         if let macVideo { followMacVideo(macVideo) }
-        let idle = monitor.idleSeconds(at: Date())
-        if phase == .recording, settings.stop != .manual, idle >= tapeEndSeconds { stopRecording(tapeEndedAfter: idle) }
+        if phase == .recording, settings.stop != .manual, monitor.idleSeconds(at: Date()) >= tapeEndSeconds { stopRecordingAtTapeEnd() }
     }
 }
 
@@ -327,6 +328,7 @@ extension CaptureController {
         liveSound.follow(plan)
         if phase == .recording {
             recordedSeconds = metrics.seconds(pal: settings.pal)
+            if monitor.idleSeconds(at: Date()) == 0 { playedSeconds = recordedSeconds }
             let soundRate = settings.format.codec.isMaster ? 1536 : settings.format.audioKbps
             recordedBytes = Double(metrics.videoBytes) + recordedSeconds * Double(soundRate) * 125
         }
@@ -368,6 +370,7 @@ extension CaptureController {
         saved = nil
         message = nil
         recordedSeconds = 0
+        playedSeconds = 0
         recordedBytes = 0
         monitor = SignalMonitor() // a pause before recording doesn't count towards the end of the tape
         phase = .starting
@@ -387,11 +390,11 @@ extension CaptureController {
         if let macVideo { macVideo.stopRecording() } else { engine?.stop() }
     }
 
-    /// Nothing has played for `idle` seconds, so most of those are left out of the movie.
-    private func stopRecording(tapeEndedAfter idle: Double) {
+    /// Nothing has played for minutes, so most of those are left out of the movie.
+    private func stopRecordingAtTapeEnd() {
         recording?.ending = .tapeEnded
         phase = .saving
-        engine?.stop(keeping: StopRule.keptSeconds(recorded: recordedSeconds, idle: idle))
+        engine?.stop(keeping: StopRule.keptSeconds(played: playedSeconds))
     }
 
     /// `complete` is false if anything went wrong, even if a movie was saved.
