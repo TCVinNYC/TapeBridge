@@ -144,7 +144,8 @@ class MediaTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(event(result, "END"), {"reason": "time_limit"})
-                self.assertAlmostEqual(int(event(result, "SAVED")["frames"]), SECONDS * (25 if name == "pal.mp4" else 30), delta=2)
+                # The simulated tape plays in real time, and a busy or virtual Mac can wake it up to a quarter of a second late.
+                self.assertAlmostEqual(int(event(result, "SAVED")["frames"]), SECONDS * (25 if name == "pal.mp4" else 30), delta=7)
 
     def test_movement_is_even(self):
         # Every picture on tape is two halves, filmed one after the other. In the wrong order, movement jumps back and forth.

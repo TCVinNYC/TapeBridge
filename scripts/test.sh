@@ -55,6 +55,6 @@ for name in "${NAMES[@]}"; do
 done
 for i in "${!NAMES[@]}"; do
     if wait "${JOBS[$i]}" && ran_something "${NAMES[$i]}"; then echo "PASS ${NAMES[$i]}: $(summary "$LOGS/${NAMES[$i]}")"
-    else FAILED=1; echo "FAIL ${NAMES[$i]}" >&2; grep -E "error:|couldn.t be loaded" "$LOGS/${NAMES[$i]}" | head -20 >&2; tail -40 "$LOGS/${NAMES[$i]}" >&2; fi
+    else FAILED=1; echo "FAIL ${NAMES[$i]}" >&2; grep -E "error:|couldn.t be loaded" "$LOGS/${NAMES[$i]}" | head -20 >&2 || true; tail -40 "$LOGS/${NAMES[$i]}" >&2; fi
 done
 exit $FAILED
