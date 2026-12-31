@@ -4,6 +4,7 @@
 
 The first public version.
 
+- Fixed: when improving a video, playback could be jerky, and slightly ahead of its sound, with some speakers and headphones.
 - New: a download on GitHub, and the app tells you when there is a newer one.
 - For developers: pushing a version tag tests, builds and prepares a release.
 

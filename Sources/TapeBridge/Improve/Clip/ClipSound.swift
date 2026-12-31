@@ -1,4 +1,5 @@
 import AVFoundation
+import QuartzCore
 import TapeBridgeKit
 
 /// Plays a clip's sound from one moment on, and tells the time that its pictures follow.
@@ -53,8 +54,11 @@ final class ClipSound {
     /// The moment being heard right now, in seconds. Nil if nothing is playing.
     var position: Double? {
         guard feed != nil, node.isPlaying, let now = node.lastRenderTime, now.isSampleTimeValid, let time = node.playerTime(forNodeTime: now) else { return nil }
+        // macOS only tells when the latest block of sound plays, usually a moment from now. Some outputs use blocks as long as three
+        // pictures, so without counting from there the picture would move in jumps.
+        let sinceBlock = now.isHostTimeValid ? CACurrentMediaTime() - AVAudioTime.seconds(forHostTime: now.hostTime) : 0
         // Wireless headphones can be a fifth of a second behind.
-        return start + max(0, Double(time.sampleTime) / time.sampleRate - engine.outputNode.presentationLatency)
+        return start + max(0, Double(time.sampleTime) / time.sampleRate + sinceBlock - engine.outputNode.presentationLatency)
     }
 
     func levels(at position: Double) -> SoundLevels { feed?.levels(at: position - start) ?? .init() }
