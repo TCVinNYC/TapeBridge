@@ -1,0 +1,67 @@
+name: Release
+
+# Push a tag such as v1.0.0 to test, build and prepare that version.
+#
+# With the five secrets below, the app is signed and notarized, and the release is published. Without them it stays a draft, which only
+# maintainers can see, so that nobody downloads an app that macOS warns about by accident.
+#
+#   SIGNING_CERTIFICATE           a Developer ID Application certificate with its key: base64 -i certificate.p12
+#   SIGNING_CERTIFICATE_PASSWORD  the password of that .p12 file
+#   APPLE_ID, APPLE_TEAM_ID       the Apple developer account
+#   APPLE_APP_PASSWORD            an app-specific password from account.apple.com
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: macos-26 # Apple's own AI models need Xcode 26
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag is this version
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Sources/TapeBridge/Resources/Info.plist)
+          [ "$TAG" = "v$version" ] || { echo "The tag is $TAG, but Info.plist says $version"; exit 1; }
+          awk -v start="## $version" '$0 == start {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $version"; exit 1; }
+      - name: Get ready to sign
+        env:
+          CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          for secret in "$CERTIFICATE" "$CERTIFICATE_PASSWORD" "$APPLE_ID" "$TEAM_ID" "$APP_PASSWORD"; do
+            [ -n "$secret" ] || { echo "::notice::Not all signing secrets are set, so this will be a draft."; exit 0; }
+          done
+          keychain="$RUNNER_TEMP/signing.keychain-db"; password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf %s "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          security default-keychain -s "$keychain"
+          xcrun notarytool store-credentials TapeBridge --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$APP_PASSWORD"
+          echo "NOTARY_PROFILE=TapeBridge" >> "$GITHUB_ENV"
+      - run: make package
+      - name: Put it on the releases page
+        run: |
+          [ -n "${NOTARY_PROFILE:-}" ] && draft=false || draft=true
+          gh release create "$TAG" dist/*.zip --verify-tag --title "TapeBridge ${TAG#v}" --notes-file notes.md --draft="$draft"

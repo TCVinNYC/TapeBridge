@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>TapeBridge</string>
+  <key>CFBundleIdentifier</key><string>dev.tapebridge.capture</string>
+  <key>CFBundleName</key><string>TapeBridge</string>
+  <key>CFBundleDisplayName</key><string>TapeBridge</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>CFBundleVersion</key><string>9</string>
+  <!-- "owner/name" on GitHub, where the app looks for new versions. Empty means it never looks. -->
+  <key>TapeBridgeRepository</key><string>TCVinNYC/TapeBridge</string>
+  <key>CFBundleIconFile</key><string>TapeBridge</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
+  <key>NSCameraUsageDescription</key><string>TapeBridge records video from the capture device or camera you choose.</string>
+  <key>NSMicrophoneUsageDescription</key><string>TapeBridge records sound from the capture device or microphone you choose.</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Video</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key><array><string>public.movie</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Video</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key><array><string>mkv</string><string>webm</string><string>vob</string><string>wmv</string><string>flv</string></array>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -1,0 +1,17 @@
+/build/
+/dist/
+.build/
+.swiftpm/
+.DS_Store
+__MACOSX/
+__pycache__/
+# Never commit anyone's tapes, even by accident.
+*.mp4
+*.mov
+*.mkv
+*.yuyv
+*.pcm
+*.tmp
+*.log
+*.app
+*.zip
