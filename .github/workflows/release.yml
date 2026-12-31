@@ -64,4 +64,8 @@ jobs:
       - name: Put it on the releases page
         run: |
           [ -n "${NOTARY_PROFILE:-}" ] && draft=false || draft=true
-          gh release create "$TAG" dist/*.zip --verify-tag --title "TapeBridge ${TAG#v}" --notes-file notes.md --draft="$draft"
+          if gh release view "$TAG" >/dev/null 2>&1; then # running it again replaces the files
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip --verify-tag --title "TapeBridge ${TAG#v}" --notes-file notes.md --draft="$draft"
+          fi
