@@ -82,7 +82,7 @@ scroll down and choose **Open Anyway**. Or build it yourself with `make run`.
 ## Common questions
 
 **My EasyCAP doesn't show up in QuickTime or OBS. Is it broken?**
-Probably not. Many of these adapters need a driver, and none exists for current Macs. TapeBridge talks to the USBTV007 chip directly, so it needs none.
+Probably not. Many of these adapters need a driver, and the old Mac ones no longer work on current macOS. TapeBridge talks to the USBTV007 chip directly, so it needs none.
 
 **Which tapes and players work?**
 Anything with a yellow video plug: a VCR, or a VHS-C, Video8, Hi8, Digital8 or MiniDV camcorder. Only MiniDV has been tried so far.

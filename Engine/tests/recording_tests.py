@@ -7,6 +7,7 @@ Needs ffmpeg and ffprobe on the PATH. They check the results independently of th
 import array
 import json
 import math
+import os
 import pathlib
 import shutil
 import statistics
@@ -117,7 +118,7 @@ class MediaTests(unittest.TestCase):
             name, ((job, source, *options), _) = item
             return name, engine(job, cls.folder / source, "--record", cls.folder / name, *options)
 
-        with ThreadPoolExecutor(4) as pool:
+        with ThreadPoolExecutor(min(4, max(1, (os.cpu_count() or 1) // 2))) as pool:
             cls.results = dict(pool.map(record, RECORDINGS.items()))
             cls.later = dict(pool.map(make_later, LATER.items()))
 

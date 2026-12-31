@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency: # a newer push replaces the run before it
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test:
     strategy:
@@ -34,12 +38,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tools"
           for tool in ffmpeg ffprobe; do ln -s "$RUNNER_TEMP/mamba/envs/tools/bin/$tool" "$RUNNER_TEMP/tools/$tool"; done
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
-      # FFmpeg takes minutes to build, so it is kept as soon as it's done, even if a test then fails.
+      # FFmpeg takes minutes to build, so it is kept as soon as it's done, even if a test then fails. It is the same for both Macs.
       - uses: actions/cache/restore@v4
         id: deps
         with:
           path: build/deps
-          key: deps-${{ matrix.runner }}-${{ hashFiles('scripts/build-dependencies.sh') }}
+          key: deps-macos-15-${{ hashFiles('scripts/build-dependencies.sh') }}
       - run: ./scripts/build-dependencies.sh
       - uses: actions/cache/save@v4
         if: steps.deps.outputs.cache-hit != 'true'
